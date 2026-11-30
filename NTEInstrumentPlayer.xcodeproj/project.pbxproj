@@ -561,14 +561,14 @@
 				DEVELOPMENT_TEAM = 9J73WVKD5U;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "NTE Instrument Player";
+				INFOPLIST_KEY_CFBundleDisplayName = "NTE Instrument Player (Debug)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.2.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.enka.NTEInstrumentPlayer;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.enka.NTEInstrumentPlayer.debug;
 				PRODUCT_NAME = "NTE Instrument Player";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};

@@ -8,9 +8,28 @@ struct DiagnosticsView: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            keyboardPermissions
             rangeDiagnostics
             keyboardEventRecorder
             virtualHIDReportTrace
+        }
+        .onAppear(perform: viewModel.checkKeyboardPostingAccess)
+    }
+
+    private var keyboardPermissions: some View {
+        GroupBox {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(viewModel.keyboardPermissionReport)
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack {
+                    Button("Check Again", action: viewModel.refreshReadiness)
+                    Button("Copy Permission Report", action: viewModel.copyKeyboardPermissionReport)
+                }
+            }
+        } label: {
+            Label("Keyboard Permissions", systemImage: "keyboard")
         }
     }
 
@@ -65,7 +84,7 @@ struct DiagnosticsView: View {
     private var keyboardEventRecorder: some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Records events seen at the HID event tap using Accessibility permission. PLAYER marks Quartz events tagged by this app. VirtualHID uses the hardware path and can appear as EXTERNAL with pid=0, like a physical keyboard; correlate it with the report trace below.")
+                Text("Records events seen at the HID event tap using Input Monitoring permission. PLAYER marks Quartz events tagged by this app. VirtualHID uses the hardware path and can appear as EXTERNAL with pid=0, like a physical keyboard.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 

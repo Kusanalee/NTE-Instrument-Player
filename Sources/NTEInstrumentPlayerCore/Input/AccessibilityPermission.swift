@@ -13,7 +13,7 @@ public enum AccessibilityPermission {
 
     public static var postingAccessGuidance: String {
         """
-        In System Settings › Privacy & Security › \(settingsPaneName), add and enable the \(Bundle.main.bundleURL.lastPathComponent) copy shown below. Quit and reopen the app if keyboard access is still unavailable.
+        In System Settings › Privacy & Security › \(settingsPaneName), add and enable the app at the path below. If the switch is already on and Check Again still reports unavailable, remove that entry, add this copy again, then quit and reopen it.
         """
     }
 

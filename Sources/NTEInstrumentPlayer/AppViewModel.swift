@@ -4,6 +4,7 @@ import Combine
 import CoreGraphics
 import Foundation
 @preconcurrency import NTEInstrumentPlayerCore
+import Security
 import UniformTypeIdentifiers
 
 @MainActor
@@ -21,6 +22,7 @@ final class AppViewModel: ObservableObject {
     @Published var seekTime: TimeInterval = 0
     @Published var previewLogText = ""
     @Published private(set) var postingDiagnostics = "No live Quartz playback recorded."
+    @Published private(set) var keyboardPostingCheck: (allowed: Bool, date: Date)?
     @Published var isPreviewMode: Bool
     @Published var isArranging = false
     @Published var sheetText = ""
@@ -61,6 +63,20 @@ final class AppViewModel: ObservableObject {
     private var countdownEndDate: Date?
     private var hasResolvedInitialOnboarding = false
     private var appliedTheme: ThemePreference?
+    private lazy var runningCodeSignature: String = {
+        var code: SecCode?
+        var staticCode: SecStaticCode?
+        guard SecCodeCopySelf([], &code) == errSecSuccess, let code,
+              SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess,
+              let staticCode else { return "Unavailable" }
+        var information: CFDictionary?
+        guard SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &information)
+                == errSecSuccess, let details = information as? [String: Any],
+              let hash = details[kSecCodeInfoUnique as String] as? Data else { return "Unavailable" }
+        let team = details[kSecCodeInfoTeamIdentifier as String] as? String
+        let hexHash = hash.map { String(format: "%02x", $0) }.joined()
+        return "\(team.map { "Team \($0)" } ?? "No team identifier"), CDHash \(hexHash)"
+    }()
 
     /// Bump when onboarding needs to run again for existing users (e.g. a new required step).
     static let currentOnboardingVersion = 1
@@ -466,6 +482,33 @@ final class AppViewModel: ObservableObject {
         refreshReadiness()
     }
 
+    var keyboardPermissionReport: String {
+        let process = ProcessInfo.processInfo
+        let bundle = Bundle.main
+        let postingStatus = keyboardPostingCheck.map { $0.allowed ? "Allowed" : "Denied" } ?? "Checking…"
+        let checkedAt = keyboardPostingCheck?.date.formatted(date: .abbreviated, time: .standard) ?? "Pending"
+        return """
+        macOS: \(process.operatingSystemVersionString)
+        App: \(bundle.bundleURL.path)
+        PID: \(process.processIdentifier)
+        Bundle ID: \(bundle.bundleIdentifier ?? "Unavailable")
+        Signature: \(runningCodeSignature)
+        Playback backend: \(backendDescription(settings: effectiveSettings))
+        Quartz keyboard posting: \(postingStatus)
+        Last checked: \(checkedAt)
+        """
+    }
+
+    func checkKeyboardPostingAccess() {
+        keyboardPostingCheck = (AccessibilityPermission.canPostEvents, Date())
+    }
+
+    func copyKeyboardPermissionReport() {
+        checkKeyboardPostingAccess()
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(keyboardPermissionReport, forType: .string)
+    }
+
     func refreshVirtualHIDStatus() {
         virtualHIDStatus = .checking
         let injector = virtualHIDInjector
@@ -481,19 +524,18 @@ final class AppViewModel: ObservableObject {
     /// Accessibility, depending on the selected layout) on a background queue.
     func refreshReadiness() {
         let layoutMode = effectiveLayout
+        checkKeyboardPostingAccess()
         let injector = virtualHIDInjector
         DispatchQueue.global(qos: .utility).async {
             let virtualHIDStatus = layoutMode == .nte36Chromatic ? injector.refreshConnectionStatus() : nil
-            let accessibilityTrusted = AccessibilityPermission.canPostEvents
-            let readiness = SetupInspector.readiness(
-                virtualHIDStatus: virtualHIDStatus ?? .checking,
-                layoutMode: layoutMode,
-                accessibilityTrusted: accessibilityTrusted
-            )
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.effectiveLayout == layoutMode else { return }
                 if let virtualHIDStatus { self.virtualHIDStatus = virtualHIDStatus }
-                self.readiness = readiness
+                self.readiness = SetupInspector.readiness(
+                    virtualHIDStatus: virtualHIDStatus ?? .checking,
+                    layoutMode: layoutMode,
+                    accessibilityTrusted: self.keyboardPostingCheck?.allowed == true
+                )
                 self.resolveInitialOnboardingIfNeeded()
             }
         }

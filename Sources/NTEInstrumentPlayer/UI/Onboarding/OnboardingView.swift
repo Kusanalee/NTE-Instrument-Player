@@ -287,6 +287,7 @@ struct OnboardingView: View {
                     }
                     Button("Check Again", action: viewModel.refreshReadiness)
                 }
+                Button("Copy Permission Report", action: viewModel.copyKeyboardPermissionReport)
             }
 
             Button("Open Permission Settings", action: viewModel.openAccessibilitySettings)
