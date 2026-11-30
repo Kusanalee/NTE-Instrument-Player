@@ -1,6 +1,6 @@
 # Release and packaging notes
 
-NTE Piano MIDI Player is distributed as an unsigned macOS app bundle for the NTE in-game piano. This document is a maintainer checklist; preparing or publishing a new release still requires an explicit version/release task.
+NTE Instrument Player is distributed as an unsigned macOS app bundle for the NTE in-game piano. This document is a maintainer checklist; preparing or publishing a new release still requires an explicit version/release task.
 
 ## Build and test
 
@@ -27,8 +27,8 @@ git diff --check
 
 The packaging script produces:
 
-- `dist/NTE Piano MIDI Player.app`
-- `dist/NTE-Piano-MIDI-Player-macOS-unsigned.zip`
+- `dist/NTE Instrument Player.app`
+- `dist/NTE-Instrument-Player-macOS-unsigned.zip`
 
 It also verifies that the pinned Karabiner submodule is initialized, the bundled `Contents/Helpers/NTEVirtualHIDBridge` passes its protocol self-test, and the bridge contains arm64 and x86_64 slices.
 
@@ -45,15 +45,15 @@ It also verifies that the pinned Karabiner submodule is initialized, the bundled
 9. Replay a known-good 21-key MIDI and confirm its Quartz behavior is unchanged.
 10. Confirm the main window shows no diagnostics or counters with Advanced settings off, even for a file the arranger heavily folds or snaps; confirm the countdown overlay renders at the configured duration and can be cancelled.
 11. Confirm "Remove Helper Services" boots out and deletes both LaunchDaemons; on a machine with a full Karabiner-Elements install, confirm its LaunchDaemon is left untouched.
-12. Launch the packaged app and verify its generated Info.plist, app icon, embedded core framework, universal bridge, and macOS 26 deployment target.
+12. Launch the packaged app and verify its generated Info.plist, app icon, embedded core framework, universal bridge, and macOS 14 deployment target. Check the standard button styles and panel materials on macOS 14 or 15 and the Liquid Glass appearance on macOS 26 or later.
 
 ## Unsigned app warning
 
 The app is not signed with an Apple Developer ID and is not notarized. After moving it to `/Applications`, macOS may require:
 
 ```sh
-xattr -dr com.apple.quarantine "/Applications/NTE Piano MIDI Player.app"
-open "/Applications/NTE Piano MIDI Player.app"
+xattr -dr com.apple.quarantine "/Applications/NTE Instrument Player.app"
+open "/Applications/NTE Instrument Player.app"
 ```
 
 Only remove quarantine from an official release or a locally reviewed build. Some macOS versions may also require Open Anyway in Privacy & Security. Accessibility permission is needed for 21-key live injection and the event recorder, while 36-key live injection uses the separately approved VirtualHID system extension — the Setup Assistant requests each as needed. Preview Mode, speaker playback, inspection, and export work without either live backend.

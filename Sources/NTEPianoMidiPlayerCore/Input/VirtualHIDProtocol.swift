@@ -70,7 +70,7 @@ public enum VirtualHIDConnectionStatus: Equatable, Sendable {
         case .checking:
             "Checking the staged VirtualHID bridge."
         case .notInstalled:
-            "Install Karabiner DriverKit VirtualHIDDevice \(VirtualHIDConstants.expectedPackageVersion), then activate its system extension."
+            "Install Karabiner DriverKit VirtualHIDDevice from its latest release page, then activate its system extension."
         case .bridgeUnavailable:
             "Start the Karabiner daemon and NTE VirtualHID bridge with the setup commands below."
         case .daemonUnavailable:

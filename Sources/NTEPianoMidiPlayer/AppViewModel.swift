@@ -150,7 +150,7 @@ final class AppViewModel: ObservableObject {
         recordedKeyboardEvents.removeAll()
         let settings = settingsStore.settings.clamped()
         keyboardEventTraceHeader = [
-            "NTE Piano MIDI Player input-event trace",
+            "NTE Instrument Player input-event trace",
             "mode=\(settings.modifierInjectionMode.rawValue) target=\(settings.eventPostTarget.rawValue)",
             "PLAYER events carry marker=0x\(String(KeyboardEventDiagnostics.injectedEventMarker, radix: 16, uppercase: true))",
             "VirtualHID events use the hardware path and may appear as EXTERNAL with pid=0.",
@@ -524,7 +524,7 @@ final class AppViewModel: ObservableObject {
     }
 
     func openVirtualHIDReleasePage() {
-        guard let url = URL(string: "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/tag/v8.2.0") else { return }
+        guard let url = URL(string: "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest") else { return }
         NSWorkspace.shared.open(url)
     }
 
@@ -848,7 +848,7 @@ final class AppViewModel: ObservableObject {
         let lines = virtualHIDInjector.reportTrace
         guard !lines.isEmpty else { return "No VirtualHID reports sent." }
         return ([
-            "NTE Piano MIDI Player VirtualHID report trace",
+            "NTE Instrument Player VirtualHID report trace",
             "bridgeProtocol=\(VirtualHIDConstants.protocolVersion) driver=\(VirtualHIDConstants.expectedDriverVersion) upstreamProtocol=\(VirtualHIDConstants.expectedClientProtocolVersion)"
         ] + lines).joined(separator: "\n")
     }

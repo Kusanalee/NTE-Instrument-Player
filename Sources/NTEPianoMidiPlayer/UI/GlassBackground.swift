@@ -1,26 +1,42 @@
 import SwiftUI
 
-/// One place that turns the user's glass-opacity preference into an actual background layer,
-/// instead of scattering `.opacity(...)` calls across every card and panel in the app.
 private struct GlassBackground: ViewModifier {
     var cornerRadius: CGFloat
     var opacity: Double
 
     func body(content: Content) -> some View {
-        content
-            .background {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(.clear)
-                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        content.background {
+            if #available(macOS 26.0, *) {
+                shape.fill(.clear)
+                    .glassEffect(.regular, in: shape)
+                    .opacity(opacity)
+            } else {
+                shape.fill(.regularMaterial)
                     .opacity(opacity)
             }
+        }
     }
 }
 
 extension View {
-    /// Applies a Liquid Glass panel background whose visibility follows the user's
-    /// "Glass opacity" setting.
+    /// Applies a panel background whose visibility follows the user's panel opacity setting.
     func glassPanel(cornerRadius: CGFloat = 16, opacity: Double) -> some View {
         modifier(GlassBackground(cornerRadius: cornerRadius, opacity: opacity))
+    }
+
+    @ViewBuilder
+    func adaptiveGlassButtonStyle(prominent: Bool = false) -> some View {
+        if #available(macOS 26.0, *) {
+            if prominent {
+                buttonStyle(.glassProminent)
+            } else {
+                buttonStyle(.glass)
+            }
+        } else if prominent {
+            buttonStyle(.borderedProminent)
+        } else {
+            buttonStyle(.bordered)
+        }
     }
 }

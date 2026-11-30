@@ -80,7 +80,7 @@ struct OnboardingView: View {
                         Spacer()
                     }
                     Button("Continue") { pageIndex = min(pageIndex + 1, pages.count - 1) }
-                        .buttonStyle(.glassProminent)
+                        .adaptiveGlassButtonStyle(prominent: true)
                         .disabled(!canContinue)
                 }
                 .padding(16)
@@ -118,7 +118,7 @@ struct OnboardingView: View {
             Image(systemName: "pianokeys")
                 .font(.system(size: 56))
                 .foregroundStyle(.tint)
-            Text("Welcome to NTE Piano MIDI Player")
+            Text("Welcome to NTE Instrument Player")
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
             Text("Open a MIDI file, press Play, and this app plays it on NTE's in-game piano for you. Let's get your Mac ready.")
@@ -127,7 +127,7 @@ struct OnboardingView: View {
                 .multilineTextAlignment(.center)
             Spacer()
             Button("Get Started") { pageIndex = firstIncompletePageIndex() }
-                .buttonStyle(.glassProminent)
+                .adaptiveGlassButtonStyle(prominent: true)
                 .controlSize(.large)
         }
     }
@@ -141,8 +141,8 @@ struct OnboardingView: View {
 
             statusRow(for: .installDriver, doneLabel: "Driver installed", pendingLabel: "Not installed yet")
 
-            Button("Open Download Page") { viewModel.openVirtualHIDReleasePage() }
-                .buttonStyle(.glass)
+            Button("Open Latest Driver Release") { viewModel.openVirtualHIDReleasePage() }
+                .adaptiveGlassButtonStyle()
 
             Spacer()
 
@@ -170,9 +170,9 @@ struct OnboardingView: View {
 
             HStack {
                 Button("Activate") { viewModel.activateDriverExtension() }
-                    .buttonStyle(.glassProminent)
-                Button("Open System Settings") { openLoginItemsSettings() }
-                    .buttonStyle(.glass)
+                    .adaptiveGlassButtonStyle(prominent: true)
+                Button("Open System Settings") { openDriverApprovalSettings() }
+                    .adaptiveGlassButtonStyle()
             }
 
             Spacer()
@@ -190,7 +190,7 @@ struct OnboardingView: View {
 
             HStack {
                 Button("Install") { showingInstallConfirmation = true }
-                    .buttonStyle(.glassProminent)
+                    .adaptiveGlassButtonStyle(prominent: true)
                     .disabled(viewModel.isInstallingServices)
                 if viewModel.isInstallingServices {
                     ProgressView().controlSize(.small)
@@ -216,7 +216,7 @@ struct OnboardingView: View {
                         .background(Color(nsColor: .controlBackgroundColor))
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                     Button("Copy Commands", action: viewModel.copyVirtualHIDSetupCommands)
-                        .buttonStyle(.glass)
+                        .adaptiveGlassButtonStyle()
                 }
                 .padding(.top, 8)
             }
@@ -241,7 +241,7 @@ struct OnboardingView: View {
             statusRow(for: .grantAccessibility, doneLabel: "Permission granted", pendingLabel: "Not granted yet")
 
             Button("Open Accessibility Settings", action: viewModel.openAccessibilitySettings)
-                .buttonStyle(.glassProminent)
+                .adaptiveGlassButtonStyle(prominent: true)
 
             Spacer()
         }
@@ -264,7 +264,7 @@ struct OnboardingView: View {
                 viewModel.completeOnboarding()
                 dismiss()
             }
-            .buttonStyle(.glassProminent)
+            .adaptiveGlassButtonStyle(prominent: true)
             .controlSize(.large)
         }
     }
@@ -291,8 +291,14 @@ struct OnboardingView: View {
         return pages.count - 1
     }
 
-    private func openLoginItemsSettings() {
-        guard let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") else { return }
+    private func openDriverApprovalSettings() {
+        let settingsPane: String
+        if #available(macOS 15.0, *) {
+            settingsPane = "com.apple.LoginItems-Settings.extension"
+        } else {
+            settingsPane = "com.apple.settings.PrivacySecurity.extension"
+        }
+        guard let url = URL(string: "x-apple.systempreferences:\(settingsPane)") else { return }
         NSWorkspace.shared.open(url)
     }
 }

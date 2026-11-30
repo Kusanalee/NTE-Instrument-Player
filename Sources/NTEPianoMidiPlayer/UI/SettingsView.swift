@@ -40,7 +40,7 @@ private struct GeneralSettingsTab: View {
                     }
                 }
                 HStack {
-                    Text("Glass opacity")
+                    Text("Panel opacity")
                     Slider(value: binding(\.glassOpacity), in: 0.35...1.0)
                     Text("\(Int(settingsStore.settings.glassOpacity * 100))%")
                         .frame(width: 44, alignment: .trailing)
@@ -206,7 +206,7 @@ private struct AdvancedSettingsTab: View {
                     .font(.caption)
                 HStack {
                     Button("Refresh Status", action: viewModel.refreshVirtualHIDStatus)
-                    Button("Open Official Release", action: viewModel.openVirtualHIDReleasePage)
+                    Button("Open Latest Driver Release", action: viewModel.openVirtualHIDReleasePage)
                     Button("Copy Setup Commands", action: viewModel.copyVirtualHIDSetupCommands)
                 }
                 ScrollView(.horizontal) {

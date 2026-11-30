@@ -1,32 +1,32 @@
-# NTE Piano MIDI Player
+# NTE Instrument Player
 
 <p align="center">
-  <img src="Resources/AppIcon.svg" width="144" alt="NTE Piano MIDI Player icon">
+  <img src="Resources/AppIcon.svg" width="144" alt="NTE Instrument Player icon">
 </p>
 
-NTE Piano MIDI Player is a native macOS app that turns Standard MIDI files into keyboard input for the in-game piano in Neverness to Everness (NTE). It is built in Swift and SwiftUI, supports NTE's 21-key natural and 36-key chromatic layouts, and can preview a song before sending any input to the game.
+NTE Instrument Player is a native macOS app that turns Standard MIDI files into keyboard input for the in-game piano in Neverness to Everness (NTE). It is built in Swift and SwiftUI, supports NTE's 21-key natural and 36-key chromatic layouts, and can preview a song before sending any input to the game.
 
-**Requires macOS 26.0 or later.**
+**Requires macOS 14 Sonoma or later.** Uses Liquid Glass on macOS 26 and later and standard SwiftUI materials and buttons on macOS 14 and 15.
 
-![NTE Piano MIDI Player with a MIDI file loaded](docs/assets/app-screenshot.png)
+![NTE Instrument Player with a MIDI file loaded](docs/assets/app-screenshot.png)
 
 > [!NOTE]
 > I do not have a background in music theory. If something sounds off, it may be a limitation of NTE's available piano range, a MIDI file that is too complex to reduce cleanly, or a mapping issue in the app. Issues and pull requests are welcome.
 
 ## Download and install
 
-NTE Piano MIDI Player is distributed as an unsigned and unnotarized app.
+NTE Instrument Player is distributed as an unsigned and unnotarized app.
 
-1. Download the latest `NTE-Piano-MIDI-Player-macOS-unsigned.zip` from [GitHub Releases](https://github.com/Kusanalee/NTE-Piano-MIDI-Player/releases/latest).
-2. Unzip it and move **NTE Piano MIDI Player.app** to `/Applications`.
+1. Download the app ZIP from [GitHub Releases](https://github.com/Kusanalee/NTE-Piano-MIDI-Player/releases/latest). The new ZIP is `NTE-Instrument-Player-macOS-unsigned.zip`. Earlier releases use `NTE-Piano-MIDI-Player-macOS-unsigned.zip` and require macOS 26.
+2. Unzip it and move the app to `/Applications`.
 3. Try to open the app once.
-4. If macOS blocks it, open **System Settings → Privacy & Security**, find the message about NTE Piano MIDI Player, and select **Open Anyway**.
+4. If macOS blocks it, open **System Settings → Privacy & Security**, find the message about NTE Instrument Player, and select **Open Anyway**.
 
 If Gatekeeper still reports that the app is damaged or cannot be opened, remove the quarantine attribute in Terminal:
 
 ```sh
-xattr -dr com.apple.quarantine "/Applications/NTE Piano MIDI Player.app"
-open "/Applications/NTE Piano MIDI Player.app"
+xattr -dr com.apple.quarantine "/Applications/NTE Instrument Player.app"
+open "/Applications/NTE Instrument Player.app"
 ```
 
 Only use that command for a copy downloaded from this repository's official Releases page or built locally from source you reviewed. If the app is somewhere other than `/Applications`, update both paths.
@@ -69,12 +69,14 @@ Demo videos and screenshots are for illustrative purposes only and may not refle
 
 NTE's 21-key layout uses only the 21 letter keys, so the app can send those through macOS's Quartz/CoreGraphics input system after you grant Accessibility permission.
 
-The 36-key layout adds sharp and flat layers controlled by left Shift and left Control. NTE does not reliably accept the synthetic modifier state normally sent by macOS apps, so Quartz alone cannot reproduce that layout correctly. For 36-key playback, NTE Piano MIDI Player sends complete hardware-style keyboard reports through Karabiner's DriverKit VirtualHIDDevice and the app's authenticated local bridge.
+The 36-key layout adds sharp and flat layers controlled by left Shift and left Control. NTE does not reliably accept the synthetic modifier state normally sent by macOS apps, so Quartz alone cannot reproduce that layout correctly. For 36-key playback, NTE Instrument Player sends complete hardware-style keyboard reports through Karabiner's DriverKit VirtualHIDDevice and the app's authenticated local bridge.
 
 Either of these installations is supported:
 
-- the standalone [Karabiner DriverKit VirtualHIDDevice package 8.2.0](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/tag/v8.2.0), which contains driver 1.8.0; or
-- a compatible full [Karabiner-Elements](https://karabiner-elements.pqrs.org/) installation containing the same VirtualHID driver.
+- the standalone [Karabiner DriverKit VirtualHIDDevice package](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest), or
+- a compatible full [Karabiner-Elements](https://karabiner-elements.pqrs.org/) installation containing the same VirtualHID driver and client protocol.
+
+Setup Assistant opens GitHub's latest standalone release. The bridge supports driver 1.8.0 and client protocol 7, which are included in v8.9.0. If a future release changes those versions, [v8.2.0](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/tag/v8.2.0) is the version pinned for the build.
 
 The Setup Assistant detects either installation, activates the extension, and can install the required background services with one administrator prompt. It does not replace or modify an existing Karabiner-Elements service. You can remove only this app's helper services later from **Settings → General → Setup**.
 
@@ -85,7 +87,7 @@ The bridge runs with elevated privileges because the upstream driver requires it
 | Mode | Runtime requirement | Notes |
 | --- | --- | --- |
 | 21-key natural | Accessibility permission | Uses Quartz/CoreGraphics and does not require VirtualHID. |
-| 36-key chromatic | VirtualHID package 8.2.0 / driver 1.8.0, or compatible Karabiner-Elements | Uses hardware-style letter and modifier reports. Accessibility is not required for playback itself. |
+| 36-key chromatic | VirtualHID driver 1.8.0 and client protocol 7 | Uses hardware-style letter and modifier reports. Accessibility is not required for playback itself. |
 | Preview, MIDI inspection, Listen, and sheet export | None of the above | These features do not send input to NTE. |
 
 ## Features and limitations
@@ -96,7 +98,7 @@ The bridge runs with elevated privileges because the upstream driver requires it
 - 21-key natural and 36-key chromatic layouts
 - Track search, enable, mute, and solo controls
 - Speaker preview through `AVMIDIPlayer`
-- Configurable countdown, tempo, appearance, and Liquid Glass opacity
+- Configurable countdown, tempo, appearance, and panel opacity
 - Pause, resume, progress, keyboard preview, and range diagnostics
 - Manual keyboard remapping and modifier calibration
 - Piano-sheet export with note names, degrees, key labels, wrapping, and chord brackets
@@ -140,7 +142,7 @@ The effective 36-key limit is six notes per source onset, including notes split 
 
 ## Platform support
 
-There are no plans to port NTE Piano MIDI Player to Windows, Linux, mobile devices, or consoles.
+There are no plans to port NTE Instrument Player to Windows, Linux, mobile devices, or consoles.
 
 Windows users can instead look at [Jed556/AutoMidiPlayer](https://github.com/Jed556/AutoMidiPlayer), a separate project that supports NTE and other in-game instruments.
 
@@ -162,9 +164,8 @@ Live playback is restricted to the configured foreground app names, which defaul
 
 ### Requirements
 
-- macOS 26.0 or later
 - Git
-- Xcode with the macOS 26 SDK
+- Xcode with the macOS 26 SDK or newer
 - The repository's recursive Git submodules
 
 Clone the repository and its pinned VirtualHID dependency:
@@ -207,8 +208,8 @@ scripts/build_app.sh
 
 The packaging script writes:
 
-- `dist/NTE Piano MIDI Player.app`
-- `dist/NTE-Piano-MIDI-Player-macOS-unsigned.zip`
+- `dist/NTE Instrument Player.app`
+- `dist/NTE-Instrument-Player-macOS-unsigned.zip`
 
 ## Contributing
 
@@ -225,6 +226,6 @@ Before opening a pull request:
 
 ## License
 
-NTE Piano MIDI Player is free software licensed under the [GNU General Public License v3.0](LICENSE).
+NTE Instrument Player is free software licensed under the [GNU General Public License v3.0](LICENSE).
 
 This project is not affiliated with or endorsed by Hotta Studio. Neverness to Everness and related names, logos, and game assets belong to their respective owners.

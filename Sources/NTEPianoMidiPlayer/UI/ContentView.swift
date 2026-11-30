@@ -11,7 +11,7 @@ struct ContentView: View {
         ZStack {
             NavigationStack {
                 simpleBody
-                    .navigationTitle(viewModel.document?.displayName ?? "NTE Piano MIDI Player")
+                    .navigationTitle(viewModel.document?.displayName ?? "NTE Instrument Player")
                     .toolbar { toolbarContent }
             }
 
@@ -70,7 +70,7 @@ struct ContentView: View {
             Button(action: viewModel.play) {
                 Label(viewModel.playbackState == .paused ? "Resume" : "Play", systemImage: "play.fill")
             }
-            .buttonStyle(.glassProminent)
+            .adaptiveGlassButtonStyle(prominent: true)
             .disabled(viewModel.document == nil || viewModel.isArranging)
             .help("Start playback after the countdown")
 

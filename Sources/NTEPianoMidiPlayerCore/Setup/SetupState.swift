@@ -99,7 +99,7 @@ public enum SetupInspector {
             guard accessibilityTrusted else {
                 return .blocked(
                     .grantAccessibility,
-                    detail: "Grant Accessibility permission so NTE Piano MIDI Player can send keyboard events."
+                    detail: "Grant Accessibility permission so NTE Instrument Player can send keyboard events."
                 )
             }
             return .ready
@@ -107,13 +107,19 @@ public enum SetupInspector {
             guard driverInstalled else {
                 return .blocked(
                     .installDriver,
-                    detail: "Install Karabiner DriverKit VirtualHIDDevice \(VirtualHIDConstants.expectedPackageVersion) or a compatible Karabiner-Elements build."
+                    detail: "Install Karabiner DriverKit VirtualHIDDevice from its latest release page or use a compatible Karabiner-Elements build."
                 )
             }
             guard driverExtensionActivated else {
+                let approvalPane: String
+                if #available(macOS 15.0, *) {
+                    approvalPane = "General › Login Items & Extensions › Driver Extensions"
+                } else {
+                    approvalPane = "Privacy & Security"
+                }
                 return .blocked(
                     .activateExtension,
-                    detail: "Approve the driver extension in System Settings \u{203A} General \u{203A} Login Items & Extensions \u{203A} Driver Extensions."
+                    detail: "Approve the driver extension in System Settings › \(approvalPane)."
                 )
             }
             guard virtualHIDStatus.isReady else {

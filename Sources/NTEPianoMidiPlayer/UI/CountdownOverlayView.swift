@@ -40,7 +40,7 @@ struct CountdownOverlayView: View {
                     .accessibilityLabel("\(wholeSeconds) seconds remaining")
 
                 Button("Cancel", role: .cancel, action: onCancel)
-                    .buttonStyle(.glass)
+                    .adaptiveGlassButtonStyle()
                     .controlSize(.large)
                     .keyboardShortcut(.cancelAction)
             }

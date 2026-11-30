@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_NAME="NTE Piano MIDI Player"
+APP_NAME="NTE Instrument Player"
 PROJECT_PATH="$ROOT_DIR/NTEPianoMidiPlayer.xcodeproj"
 SCHEME="NTEPianoMidiPlayer"
 VERSION="${VERSION:-1.1.0}"
@@ -16,7 +16,7 @@ RESOURCES_DIR="$APP_DIR/Contents/Resources"
 VIRTUAL_HID_VENDOR_DIR="$ROOT_DIR/Vendor/Karabiner-DriverKit-VirtualHIDDevice"
 VIRTUAL_HID_VERSION_FILE="$VIRTUAL_HID_VENDOR_DIR/version.json"
 VIRTUAL_HID_HELPER="$APP_DIR/Contents/Helpers/NTEVirtualHIDBridge"
-ZIP_PATH="$DIST_DIR/NTE-Piano-MIDI-Player-macOS-unsigned.zip"
+ZIP_PATH="$DIST_DIR/NTE-Instrument-Player-macOS-unsigned.zip"
 
 if [[ ! -f "$VIRTUAL_HID_VERSION_FILE" ]]; then
     echo "Karabiner VirtualHID submodule is missing. Run: git submodule update --init --recursive" >&2
