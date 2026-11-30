@@ -463,7 +463,7 @@ int main(int argc, char* argv[]) {
   hid_client->virtual_hid_keyboard_ready.connect([&](bool value) { state.keyboard_ready = value; });
   hid_client->async_start();
 
-  const auto socket_path = "/var/run/nte-piano-midi-player-" + std::to_string(*allowed_uid) + ".sock";
+  const auto socket_path = "/var/run/nte-instrument-player-" + std::to_string(*allowed_uid) + ".sock";
   const auto listening_socket = make_listening_socket(socket_path, *allowed_uid);
   if (listening_socket < 0) {
     std::cerr << "Could not create " << socket_path << ": " << std::strerror(errno) << std::endl;

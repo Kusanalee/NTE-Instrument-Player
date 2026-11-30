@@ -4,7 +4,7 @@
   <img src="Resources/AppIcon.svg" width="144" alt="NTE Instrument Player icon">
 </p>
 
-NTE Instrument Player is a native macOS app that turns Standard MIDI files into keyboard input for the in-game piano in Neverness to Everness (NTE). It is built in Swift and SwiftUI, supports NTE's 21-key natural and 36-key chromatic layouts, and can preview a song before sending any input to the game.
+NTE Instrument Player is a native macOS app that turns Standard MIDI files into keyboard input for the in-game piano and Akane Rin’s guitar in Neverness to Everness (NTE). It is built in Swift and SwiftUI, supports NTE's 21-key natural and 36-key chromatic layouts, and can preview a song before sending any input to the game.
 
 **Requires macOS 14 Sonoma or later.** Uses Liquid Glass on macOS 26 and later and standard SwiftUI materials and buttons on macOS 14 and 15.
 
@@ -15,9 +15,9 @@ NTE Instrument Player is a native macOS app that turns Standard MIDI files into 
 
 ## Download and install
 
-NTE Instrument Player is distributed as an unsigned and unnotarized app.
+NTE Instrument Player is distributed as an locally signed, unnotarized app.
 
-1. Download the app ZIP from [GitHub Releases](https://github.com/Kusanalee/NTE-Piano-MIDI-Player/releases/latest). The new ZIP is `NTE-Instrument-Player-macOS-unsigned.zip`. Earlier releases use `NTE-Piano-MIDI-Player-macOS-unsigned.zip` and require macOS 26.
+1. Download the app ZIP from [GitHub Releases](https://github.com/Kusanalee/NTE-Instrument-Player/releases/latest). The new ZIP is `NTE-Instrument-Player-macOS.zip`. Earlier releases use `NTE-Piano-MIDI-Player-macOS-unsigned.zip` and require macOS 26.
 2. Unzip it and move the app to `/Applications`.
 3. Try to open the app once.
 4. If macOS blocks it, open **System Settings → Privacy & Security**, find the message about NTE Instrument Player, and select **Open Anyway**.
@@ -30,6 +30,8 @@ open "/Applications/NTE Instrument Player.app"
 ```
 
 Only use that command for a copy downloaded from this repository's official Releases page or built locally from source you reviewed. If the app is somewhere other than `/Applications`, update both paths.
+
+The new app copies preferences and recent files from NTE Piano MIDI Player on first launch. Grant keyboard access to **NTE Instrument Player** for live 21-key piano or guitar playback. On macOS 27.0 through 27.2, open **Privacy & Security → Device Control and Data Access**. Other supported versions call this setting **Accessibility**. After replacing an ad-hoc signed build, macOS may ask for access again.
 
 ## Quick start
 
@@ -65,6 +67,10 @@ Demo videos and screenshots are for illustrative purposes only and may not refle
   </a>
 </p>
 
+## Akane Rin’s Guitar
+
+Open the **Akane Rin’s Guitar** tab and use the in-game 36-key note grid. It plays E3 through D♯6, supports chords across all three rows, and uses macOS Accessibility for keyboard input. Press **V** in NTE to switch between Clean and Distorted. Both tones use the same key layout.
+
 ## Why 36-key mode needs VirtualHID
 
 NTE's 21-key layout uses only the 21 letter keys, so the app can send those through macOS's Quartz/CoreGraphics input system after you grant Accessibility permission.
@@ -76,7 +82,7 @@ Either of these installations is supported:
 - the standalone [Karabiner DriverKit VirtualHIDDevice package](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest), or
 - a compatible full [Karabiner-Elements](https://karabiner-elements.pqrs.org/) installation containing the same VirtualHID driver and client protocol.
 
-Setup Assistant opens GitHub's latest standalone release. The bridge supports driver 1.8.0 and client protocol 7, which are included in v8.9.0. If a future release changes those versions, [v8.2.0](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/tag/v8.2.0) is the version pinned for the build.
+Choose **Install Karabiner Driver** in Setup Assistant to download, verify, and install the latest compatible standalone release with macOS administrator approval. **View Official Release** opens GitHub for manual installation. The bridge supports driver 1.8.0 and client protocol 7, which are included in v8.9.0. If a future release changes those versions, [v8.2.0](https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/tag/v8.2.0) is the version pinned for the build.
 
 The Setup Assistant detects either installation, activates the extension, and can install the required background services with one administrator prompt. It does not replace or modify an existing Karabiner-Elements service. You can remove only this app's helper services later from **Settings → General → Setup**.
 
@@ -86,7 +92,7 @@ The bridge runs with elevated privileges because the upstream driver requires it
 
 | Mode | Runtime requirement | Notes |
 | --- | --- | --- |
-| 21-key natural | Accessibility permission | Uses Quartz/CoreGraphics and does not require VirtualHID. |
+| 21-key natural and Akane Rin’s Guitar | Accessibility permission | Uses Quartz/CoreGraphics. |
 | 36-key chromatic | VirtualHID driver 1.8.0 and client protocol 7 | Uses hardware-style letter and modifier reports. Accessibility is not required for playback itself. |
 | Preview, MIDI inspection, Listen, and sheet export | None of the above | These features do not send input to NTE. |
 
@@ -138,7 +144,7 @@ The effective 36-key limit is six notes per source onset, including notes split 
 - Dense passages and cross-layer chords may be octave-folded, rolled, merged, deduplicated, or reduced.
 - A MIDI written for many instruments may need tracks disabled before it produces a useful solo-piano arrangement.
 - Live MIDI input, playlist polish, and a system-wide emergency hotkey are not currently supported.
-- Releases are unsigned and unnotarized, so macOS approval may be required after each download.
+- Releases are unnotarized, so macOS approval may be required after each download.
 
 ## Platform support
 
@@ -171,8 +177,8 @@ Live playback is restricted to the configured foreground app names, which defaul
 Clone the repository and its pinned VirtualHID dependency:
 
 ```sh
-git clone --recurse-submodules https://github.com/Kusanalee/NTE-Piano-MIDI-Player.git
-cd NTE-Piano-MIDI-Player
+git clone --recurse-submodules https://github.com/Kusanalee/NTE-Instrument-Player.git
+cd NTE-Instrument-Player
 ```
 
 If you already cloned without submodules, initialize them with:
@@ -181,26 +187,26 @@ If you already cloned without submodules, initialize them with:
 git submodule update --init --recursive
 ```
 
-Open `NTEPianoMidiPlayer.xcodeproj` and use the shared **NTEPianoMidiPlayer** macOS scheme, or run the command-line checks:
+Open `NTEInstrumentPlayer.xcodeproj` and use the shared **NTEInstrumentPlayer** macOS scheme, or run the command-line checks:
 
 ```sh
 xcodebuild \
-  -project NTEPianoMidiPlayer.xcodeproj \
-  -scheme NTEPianoMidiPlayer \
+  -project NTEInstrumentPlayer.xcodeproj \
+  -scheme NTEInstrumentPlayer \
   -destination 'platform=macOS' \
   CODE_SIGNING_ALLOWED=NO \
   test
 
 xcodebuild \
-  -project NTEPianoMidiPlayer.xcodeproj \
-  -scheme NTEPianoMidiPlayer \
+  -project NTEInstrumentPlayer.xcodeproj \
+  -scheme NTEInstrumentPlayer \
   -configuration Release \
   -destination 'platform=macOS' \
   CODE_SIGNING_ALLOWED=NO \
   build
 ```
 
-To create the unsigned application and release ZIP:
+To create the signed application and release ZIP:
 
 ```sh
 scripts/build_app.sh
@@ -209,7 +215,7 @@ scripts/build_app.sh
 The packaging script writes:
 
 - `dist/NTE Instrument Player.app`
-- `dist/NTE-Instrument-Player-macOS-unsigned.zip`
+- `dist/NTE-Instrument-Player-macOS.zip`
 
 ## Contributing
 
@@ -221,7 +227,7 @@ Before opening a pull request:
 
 1. Keep existing 21-key and 36-key behavior stable unless the change explicitly targets it.
 2. Add or update tests for behavior changes.
-3. Run the test suite, an unsigned Release build, and `git diff --check`.
+3. Run the test suite, a Release build, and `git diff --check`.
 4. Describe what was tested automatically and what, if anything, was verified live in NTE.
 
 ## License

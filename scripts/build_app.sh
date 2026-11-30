@@ -3,20 +3,20 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="NTE Instrument Player"
-PROJECT_PATH="$ROOT_DIR/NTEPianoMidiPlayer.xcodeproj"
-SCHEME="NTEPianoMidiPlayer"
-VERSION="${VERSION:-1.1.0}"
-BUILD_NUMBER="${BUILD_NUMBER:-4}"
+PROJECT_PATH="$ROOT_DIR/NTEInstrumentPlayer.xcodeproj"
+SCHEME="NTEInstrumentPlayer"
+VERSION="${VERSION:-1.2.0}"
+BUILD_NUMBER="${BUILD_NUMBER:-5}"
 
 DIST_DIR="$ROOT_DIR/dist"
 APP_DIR="$DIST_DIR/$APP_NAME.app"
-DERIVED_DATA_DIR="$ROOT_DIR/DerivedData/Release"
+DERIVED_DATA_DIR="$ROOT_DIR/DerivedData/NTEInstrumentPlayer/Release"
 BUILT_APP="$DERIVED_DATA_DIR/Build/Products/Release/$APP_NAME.app"
 RESOURCES_DIR="$APP_DIR/Contents/Resources"
 VIRTUAL_HID_VENDOR_DIR="$ROOT_DIR/Vendor/Karabiner-DriverKit-VirtualHIDDevice"
 VIRTUAL_HID_VERSION_FILE="$VIRTUAL_HID_VENDOR_DIR/version.json"
 VIRTUAL_HID_HELPER="$APP_DIR/Contents/Helpers/NTEVirtualHIDBridge"
-ZIP_PATH="$DIST_DIR/NTE-Instrument-Player-macOS-unsigned.zip"
+ZIP_PATH="$DIST_DIR/NTE-Instrument-Player-macOS.zip"
 
 if [[ ! -f "$VIRTUAL_HID_VERSION_FILE" ]]; then
     echo "Karabiner VirtualHID submodule is missing. Run: git submodule update --init --recursive" >&2
@@ -44,7 +44,7 @@ rm -rf "$APP_DIR" "$ZIP_PATH"
 mkdir -p "$DIST_DIR"
 ditto "$BUILT_APP" "$APP_DIR"
 
-if [[ ! -d "$APP_DIR/Contents/Frameworks/NTEPianoMidiPlayerCore.framework" ]]; then
+if [[ ! -d "$APP_DIR/Contents/Frameworks/NTEInstrumentPlayerCore.framework" ]]; then
     echo "Packaging failed: embedded core framework is missing." >&2
     exit 1
 fi
@@ -64,7 +64,20 @@ fi
 /usr/bin/lipo "$VIRTUAL_HID_HELPER" -verify_arch arm64
 /usr/bin/lipo "$VIRTUAL_HID_HELPER" -verify_arch x86_64
 
-echo "Creating unsigned ZIP release artifact..."
+SIGNING_IDENTITY="${SIGNING_IDENTITY:--}"
+SIGNING_OPTIONS=()
+if [[ "$SIGNING_IDENTITY" != "-" ]]; then
+    SIGNING_OPTIONS+=(--timestamp --options runtime)
+fi
+if [[ "$SIGNING_IDENTITY" == "-" ]]; then
+    SIGNING_OPTIONS+=(--timestamp=none)
+fi
+for component in "$APP_DIR/Contents/Frameworks/NTEInstrumentPlayerCore.framework" "$VIRTUAL_HID_HELPER" "$APP_DIR"; do
+    /usr/bin/codesign --force --sign "$SIGNING_IDENTITY" "${SIGNING_OPTIONS[@]}" "$component"
+done
+/usr/bin/codesign --verify --deep --strict "$APP_DIR"
+
+echo "Creating ZIP release artifact..."
 (
     cd "$DIST_DIR"
     /usr/bin/zip -qry "$ZIP_PATH" "$APP_NAME.app"
@@ -74,4 +87,4 @@ echo "Built:"
 echo "  $APP_DIR"
 echo "  $ZIP_PATH"
 echo
-echo "Note: this app bundle is unsigned and not notarized."
+echo "Note: this app bundle has not been notarized."

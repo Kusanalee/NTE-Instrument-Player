@@ -7,3 +7,4 @@ DerivedData/
 dist/
 xcuserdata/
 *.xcuserstate
+*.xcodeproj/project.xcworkspace/
