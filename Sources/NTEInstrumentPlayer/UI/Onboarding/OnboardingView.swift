@@ -276,6 +276,8 @@ struct OnboardingView: View {
                 Text(AccessibilityPermission.postingAccessGuidance)
                     .font(.callout)
 
+                Text(viewModel.keyboardPermissionAppName)
+                    .font(.callout.weight(.semibold))
                 Text(Bundle.main.bundleURL.path)
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
@@ -290,8 +292,13 @@ struct OnboardingView: View {
                 Button("Copy Permission Report", action: viewModel.copyKeyboardPermissionReport)
             }
 
-            Button("Open Permission Settings", action: viewModel.openAccessibilitySettings)
-                .buttonStyle(.borderedProminent)
+            HStack {
+                Button("Open Permission Settings", action: viewModel.openKeyboardPermissionSettings)
+                    .buttonStyle(.borderedProminent)
+                if !isStepSatisfied(.grantAccessibility) {
+                    Button("Request Keyboard Access", action: viewModel.requestKeyboardPostingAccess)
+                }
+            }
 
             Spacer()
         }

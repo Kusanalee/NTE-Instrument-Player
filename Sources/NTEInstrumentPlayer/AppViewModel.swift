@@ -16,7 +16,7 @@ final class AppViewModel: ObservableObject {
     @Published var playableChords: [PlayableChord] = []
     @Published var diagnostics = MappingDiagnostics()
     @Published var playbackState: PlaybackState = .idle
-    @Published var statusMessage = "Open a MIDI file to begin."
+    @Published var statusMessage = "Open or drop a MIDI file to begin."
     @Published var searchText = ""
     @Published var progressTime: TimeInterval = 0
     @Published var seekTime: TimeInterval = 0
@@ -260,9 +260,16 @@ final class AppViewModel: ObservableObject {
         }
     }
 
-    func load(url: URL) {
+    @discardableResult
+    func load(url: URL) -> Bool {
         do {
             let loaded = try loader.load(url: url)
+            stop()
+            playbackState = .idle
+            mappedEvents = []
+            playableChords = []
+            diagnostics = MappingDiagnostics()
+            previewLogText = ""
             document = loaded
             tracks = loaded.tracks
             progressTime = 0
@@ -270,8 +277,10 @@ final class AppViewModel: ObservableObject {
             settingsStore.rememberFile(url)
             statusMessage = "Loaded \(loaded.displayName) with \(loaded.noteEvents.count) notes."
             refreshMapping()
+            return true
         } catch {
             statusMessage = error.localizedDescription
+            return false
         }
     }
 
@@ -476,10 +485,20 @@ final class AppViewModel: ObservableObject {
         statusMessage = "Piano sheet copied to clipboard."
     }
 
-    func openAccessibilitySettings() {
-        AccessibilityPermission.requestPostingAccess()
+    func openKeyboardPermissionSettings() {
         AccessibilityPermission.openAccessibilitySettings()
+    }
+
+    func requestKeyboardPostingAccess() {
+        AccessibilityPermission.requestPostingAccess()
         refreshReadiness()
+    }
+
+    var keyboardPermissionAppName: String {
+        if Bundle.main.bundleIdentifier?.hasSuffix(".debug") == true {
+            return "NTE Instrument Player (Debug)"
+        }
+        return "NTE Instrument Player (Release)"
     }
 
     var keyboardPermissionReport: String {
@@ -489,7 +508,9 @@ final class AppViewModel: ObservableObject {
         let checkedAt = keyboardPostingCheck?.date.formatted(date: .abbreviated, time: .standard) ?? "Pending"
         return """
         macOS: \(process.operatingSystemVersionString)
-        App: \(bundle.bundleURL.path)
+        Build: \(keyboardPermissionAppName)
+        App path: \(bundle.bundleURL.path)
+        Settings pane: \(AccessibilityPermission.settingsPaneName)
         PID: \(process.processIdentifier)
         Bundle ID: \(bundle.bundleIdentifier ?? "Unavailable")
         Signature: \(runningCodeSignature)

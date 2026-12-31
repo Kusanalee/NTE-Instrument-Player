@@ -38,9 +38,9 @@ For guitar, use NTE’s 36-key note grid and press **V** in NTE to switch tones.
 
 ### Keyboard access for guitar and 21-key piano
 
-In Setup Assistant, choose **Open Permission Settings**. In **Privacy & Security**, enable the exact app copy shown in the assistant. The pane is **Device Control and Data Access** on macOS 27.0–27.2 and **Accessibility** on other supported versions.
+In Setup Assistant, choose **Open Permission Settings**. In **Privacy & Security**, enable the exact app copy shown in the assistant. The pane is **System & App Protection Override** on macOS 27.3 and later, **Device Control and Data Access** on macOS 27.0–27.2, and **Accessibility** on earlier supported versions. Use **Request Keyboard Access** to ask macOS for permission from the running app. On macOS 27.3 and later, if macOS offers **Choose Apps**, select **NTE**.
 
-If the switch is on and **Check Again** still reports unavailable, quit any Xcode run of the player, remove the stale entry in System Settings, add the installed copy again, and reopen it. New Xcode builds appear separately as **NTE Instrument Player (Debug)**.
+If **Check Again** still reports unavailable, quit and reopen the same app, then verify that the grant applies to the path shown in Setup Assistant. **NTE Instrument Player (Debug)** has a different bundle ID from the installed release and needs its own grant.
 
 Use **Copy Permission Report** on the setup screen or in **Settings → Diagnostics** to capture the app path, bundle ID, signature, active playback backend, and macOS posting result. Enable **Advanced Developer Settings** in General to show Diagnostics.
 

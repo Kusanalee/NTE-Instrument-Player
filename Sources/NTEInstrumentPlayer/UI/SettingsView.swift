@@ -253,7 +253,7 @@ private struct AdvancedSettingsTab: View {
                 Text("Separate app names with commas. Changes save when you press Return or leave the field.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Button("Open Keyboard Permission Settings", action: viewModel.openAccessibilitySettings)
+                Button("Open Keyboard Permission Settings", action: viewModel.openKeyboardPermissionSettings)
             }
 
             Section("Quartz Modifier Diagnostics") {
